@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Probabilidad LIZ 3° Medio | App gamificada</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] },
+      svg: { fontCache: 'global' },
+      startup: { typeset: false }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root{
+      --font-scale: 1;
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #152238;
+      --muted: #627086;
+      --line: #d9e1ee;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #7c3aed;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --warn: #b45309;
+      --soft: #eef4ff;
+      --soft2: #f8fafc;
+      --shadow: 0 18px 40px rgba(15, 23, 42, .10);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(37,99,235,.16), transparent 32rem),
+        radial-gradient(circle at 85% 8%, rgba(124,58,237,.13), transparent 28rem),
+        var(--bg);
+      font-size:calc(16px * var(--font-scale));
+    }
+    body.contrast{
+      --bg:#020617;
+      --panel:#0f172a;
+      --ink:#f8fafc;
+      --muted:#cbd5e1;
+      --line:#334155;
+      --soft:#111827;
+      --soft2:#1e293b;
+      --primary:#93c5fd;
+      --primary-dark:#bfdbfe;
+      --accent:#c4b5fd;
+      --ok:#86efac;
+      --bad:#fca5a5;
+      --warn:#fcd34d;
+      --shadow:0 16px 36px rgba(0,0,0,.35);
+    }
+    button, input, select { font: inherit; }
+    button{
+      border:0;
+      border-radius:12px;
+      padding:.78rem 1rem;
+      background:var(--primary);
+      color:white;
+      font-weight:800;
+      cursor:pointer;
+      transition:transform .12s ease, opacity .12s ease, background .12s ease;
+    }
+    button:hover{ transform:translateY(-1px); background:var(--primary-dark); }
+    button:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+    .btn-ghost{ background:transparent; color:var(--ink); border:1px solid var(--line); }
+    .btn-ghost:hover{ background:var(--soft); }
+    .btn-soft{ background:var(--soft); color:var(--ink); border:1px solid var(--line); }
+    .btn-bad{ background:#dc2626; color:#fff; }
+    body.contrast .btn-ghost, body.contrast .btn-soft{ color:var(--ink); }
+    .app{
+      width:min(1440px, 100%);
+      margin:0 auto;
+      padding:18px;
+      display:grid;
+      grid-template-columns: 310px minmax(0,1fr);
+      gap:18px;
+    }
+    header.hero{
+      grid-column:1/-1;
+      background:linear-gradient(135deg, rgba(37,99,235,.96), rgba(124,58,237,.92));
+      color:white;
+      border-radius:24px;
+      padding:22px;
+      box-shadow:var(--shadow);
+      display:grid;
+      grid-template-columns:1.3fr .7fr;
+      gap:18px;
+      overflow:hidden;
+      position:relative;
+    }
+    .hero:after{
+      content:"";
+      position:absolute;
+      width:300px;height:300px;border-radius:50%;
+      right:-90px;top:-120px;
+      background:rgba(255,255,255,.13);
+    }
+    .hero h1{margin:0 0 6px;font-size:clamp(1.45rem,3vw,2.45rem);line-height:1.05}
+    .hero p{margin:.35rem 0;opacity:.92;max-width:72ch}
+    .hero .tagline{font-weight:800;letter-spacing:.03em;text-transform:uppercase;font-size:.82rem;opacity:.85}
+    .hero-controls{display:grid;gap:10px;align-content:center;z-index:1}
+    .student-box{
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.24); padding:12px; border-radius:18px;
+    }
+    .student-box input{
+      flex:1; min-width:190px; padding:.78rem .9rem; border-radius:12px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.95); color:#0f172a;
+    }
+    .top-actions{display:flex; gap:8px; flex-wrap:wrap}
+    .top-actions button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:white}
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    aside.sidebar{padding:16px; position:sticky; top:12px; height:fit-content; max-height:calc(100vh - 24px); overflow:auto}
+    .stat-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px}
+    .stat{background:var(--soft2); border:1px solid var(--line); border-radius:14px; padding:12px}
+    .stat .label{color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+    .stat .value{font-size:1.35rem;font-weight:900;margin-top:4px}
+    .xpbar{height:12px;background:var(--soft);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 16px}
+    .xpbar > div{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0%;transition:width .35s ease}
+    .nav-title{font-size:.82rem; color:var(--muted); font-weight:900; text-transform:uppercase; letter-spacing:.05em; margin:18px 0 8px}
+    .module-btn,.mode-btn{
+      width:100%; text-align:left; background:var(--soft2); color:var(--ink); border:1px solid var(--line);
+      display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; margin:8px 0;
+    }
+    .module-btn.active,.mode-btn.active{background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(124,58,237,.12));border-color:rgba(37,99,235,.55)}
+    .icon-bubble{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--soft);font-weight:900}
+    .small{font-size:.86rem;color:var(--muted)}
+    main{display:grid; gap:18px; align-content:start}
+    .grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.78fr);gap:18px}
+    .card{padding:18px}
+    .card h2,.card h3{margin:.1rem 0 .65rem;line-height:1.15}
+    .card p{line-height:1.55}
+    .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:.6rem 0}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:.42rem .65rem;border:1px solid var(--line);background:var(--soft2);border-radius:999px;font-weight:800;font-size:.86rem}
+    .lesson-box{background:var(--soft2);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+    .formula{
+      background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(124,58,237,.10));
+      border:1px solid rgba(37,99,235,.28);
+      border-radius:16px;
+      padding:14px;
+      font-weight:900;
+      overflow:auto;
+      margin:10px 0;
+    }
+    .key-list{display:grid;gap:8px;margin:10px 0;padding:0;list-style:none}
+    .key-list li{background:var(--soft2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+    .question-card{position:relative;overflow:hidden}
+    .question-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--primary),var(--accent));}
+    .question-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+    .question-text{font-size:1.12rem;font-weight:850;line-height:1.45;margin:12px 0}
+    .options{display:grid;gap:10px;margin:14px 0}
+    .option{
+      width:100%;text-align:left;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;
+      padding:13px 14px;font-weight:850;display:flex;gap:10px;align-items:flex-start;
+    }
+    .option:hover{background:var(--soft)}
+    .option.selected{border-color:var(--primary);background:rgba(37,99,235,.09)}
+    .option.correct{border-color:var(--ok);background:rgba(22,163,74,.13)}
+    .option.incorrect{border-color:var(--bad);background:rgba(220,38,38,.10)}
+    .letter{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);font-weight:900;flex:0 0 auto}
+    .feedback{border-radius:16px;padding:14px;margin-top:12px;border:1px solid var(--line);background:var(--soft2)}
+    .feedback.ok{border-color:rgba(22,163,74,.45);background:rgba(22,163,74,.11)}
+    .feedback.bad{border-color:rgba(220,38,38,.42);background:rgba(220,38,38,.09)}
+    .feedback h4{margin:.1rem 0 .5rem}
+    .challenge-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+    .visual-wrap{min-height:260px;display:grid;align-content:center;gap:12px}
+    svg{max-width:100%;height:auto}
+    .venn-rect{fill:rgba(148,163,184,.08);stroke:var(--line);stroke-width:2;rx:18}
+    .venn-a{fill:rgba(37,99,235,.28);stroke:#2563eb;stroke-width:3}
+    .venn-b{fill:rgba(236,72,153,.24);stroke:#db2777;stroke-width:3}
+    body.contrast .venn-a{fill:rgba(147,197,253,.25);stroke:#93c5fd}
+    body.contrast .venn-b{fill:rgba(244,114,182,.25);stroke:#f9a8d4}
+    .svg-text{font-size:18px;font-weight:900;fill:var(--ink)}
+    .svg-small{font-size:13px;font-weight:800;fill:var(--muted)}
+    .tree-line{stroke:var(--muted);stroke-width:2.4}
+    .node{fill:var(--panel);stroke:var(--primary);stroke-width:2}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+    table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--panel)}
+    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:center}
+    th:first-child,td:first-child{text-align:left;font-weight:850}
+    th{background:var(--soft2)}
+    .venn-lab{display:grid;gap:12px}
+    .input-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    label.field{display:grid;gap:4px;font-weight:850;color:var(--muted);font-size:.86rem}
+    label.field input{padding:.74rem;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:900;width:100%}
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{background:linear-gradient(135deg, rgba(245,158,11,.18), rgba(124,58,237,.14));border:1px solid rgba(245,158,11,.35);border-radius:999px;padding:.45rem .65rem;font-weight:900;font-size:.82rem}
+    .empty-badge{color:var(--muted);font-size:.9rem}
+    .report{display:grid;gap:10px}
+    .progress-ring{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+    .ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--primary) 0deg, var(--primary) var(--angle), var(--soft) var(--angle), var(--soft) 360deg);display:grid;place-items:center;border:1px solid var(--line)}
+    .ring span{background:var(--panel);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+    footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:.85rem;padding:10px}
+    .toast{position:fixed;right:18px;bottom:18px;z-index:99;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:12px 14px;font-weight:850;display:none;max-width:min(360px,calc(100vw - 36px))}
+
+    .logo-card{display:flex;justify-content:center;align-items:center;margin:12px 0 14px;padding:8px;border:1px solid var(--line);background:var(--soft2);border-radius:16px}
+    .logo-card img{width:58px;height:auto;display:block;border-radius:10px;background:white;padding:4px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+    .toast.show{display:block;animation:pop .22s ease}
+    @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+    @media (max-width: 980px){
+      .app{grid-template-columns:1fr;padding:12px}
+      aside.sidebar{position:static;max-height:none}
+      header.hero{grid-template-columns:1fr}
+      .grid-2{grid-template-columns:1fr}
+      .input-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:560px){
+      .stat-grid{grid-template-columns:1fr 1fr}
+      .top-actions button{flex:1}
+      .input-grid{grid-template-columns:1fr}
+      .progress-ring{grid-template-columns:1fr;text-align:center;justify-items:center}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <div class="tagline">Liceo Isidora Zegers · 3° medio · Puerto Montt</div>
+        <h1>Entrenamiento gamificado de Probabilidad</h1>
+        <p>Practica Regla de Laplace, espacios muestrales, diagramas de árbol, diagramas de Venn, reducción del espacio muestral y probabilidad condicional.</p>
+        <p><strong>Idea central:</strong> contar bien, representar bien y justificar decisiones con evidencia.</p>
+      </div>
+      <div class="hero-controls">
+        <div class="student-box">
+          <input id="studentName" aria-label="Nombre de estudiante" placeholder="Escribe tu nombre" />
+          <button id="saveNameBtn">Guardar</button>
+        </div>
+        <div class="top-actions">
+          <button id="fontMinus" title="Reducir letra">A−</button>
+          <button id="fontPlus" title="Aumentar letra">A+</button>
+          <button id="contrastBtn" title="Alto contraste">Contraste</button>
+          <button id="readBtn" title="Leer pregunta">Leer</button>
+          <button id="resetBtn" title="Reiniciar progreso">Reiniciar</button>
+        </div>
+      </div>
+    </header>
+
+    <aside class="sidebar panel">
+      <div class="stat-grid">
+        <div class="stat"><div class="label">XP</div><div class="value" id="xpValue">0</div></div>
+        <div class="stat"><div class="label">Nivel</div><div class="value" id="levelValue">1</div></div>
+        <div class="stat"><div class="label">Monedas</div><div class="value" id="coinsValue">0</div></div>
+        <div class="stat"><div class="label">Racha</div><div class="value" id="streakValue">0</div></div>
+      </div>
+      <div class="small" id="levelName">Principiante</div>
+      <div class="xpbar" aria-label="Progreso de nivel"><div id="xpBar"></div></div>
+
+      <div class="logo-card" aria-label="Liceo Isidora Zegers">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFsAAACSCAYAAAAq0bblAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFxEAABcRAcom8z8AACksSURBVHhe7V0HVFXH1p4L1mj+1BdfqimmGks0KvaIiIqKioqIiPSqYEMUFREQFFEQ6R0V7BULgqhYo4lGY03svbdYk5h8//rm3kOuF6JU22Ovtddpc6Z8s2fPnj1z5gh9ff32+vr6qfr6+snPCCcKIeJKyfEqlSpBpVIlFof19fWTCslPWXCqEOIroaen5ymEQAWXL+vr63fMB7tmzZpo164dDA0NK7iM2MDAANWrV1fANs4Hu2HDhqigsqXTp0/js88+ewhsD17Ur18f9+/f1w1fQaWgQ4cOoU6dOgUlm2D//vvvuuErqBRUGNj5kl0BdtlSYWDnS7a2Gtm6dSv27duHU6dOYcOGDfIYGBiI+fPnIzk5GZGRkfj+++8xffp0LFmyBH/88Qfu3buH5cuXY//+/Zg8eTJycnKQmZmJTZs2ISAgANnZ2fj7779l+EmTJuHq1av5cR0+fBi3bt1CRkYGLl26JPOwbds2jB07FqtXr0Z8fDx8fHxw8eJFREREYMqUKfj5558xfvx4+WzBggWIi4vD2bNnsWLFCgQHB+O3336T6YWHhyM6OhonT55EVlYW/P395bvXrl3Dxo0bJSi5ublIT0+XaS9cuFCmzXyz3EqZk5KS5JFprlq1SsZ19OhRrF27Vl7PmDFD5q9IYGtLNsFg4syMr68vbG1tMXPmTGzevBl9+vRBXl6eLOTIkSMxZswYWSEEy97eHgMGDEBsbKysrP79+yM0NBRWVlYS1NGjR2PatGkYPHiwLETz5s1l4dzc3CTgDRo0wLx582Qezp07h759+2Lq1KnyyEpKSUmRoG/fvl0CzPdYwX5+fhgyZAgmTJgABwcHWckUADI7/6VLl8LS0lLGxfSvXLkiAacQECiWw8jISObZzMxMxmNiYiIrv1OnTjL+HTt2oHv37pg7dy5WrlyJQYMGSYEaOHCgzN/OnTtx9+7d4oPNTKSlpWH9+vUSzNq1a8vn169fR+vWrWVCo0aNkoViZaSmpuLOnTsSXLaANm3aYPHixTA3N5dSzspjxt99911ZaYsWLUJQUBA+/PBDWYCEhAQZ3sXFBa6urjIPTMvLy0uC2aVLFwki41+zZg3mzJkjgWNlUYoJZMeOHWUFWltbywqn5P75559o1KgRLly4gJYtW8rKYZ6OHDmCgwcPolu3bmjbtq18h3neu3evBJkCwvs04UxNTWFhYYGYmBh06NBBChvL4uzsLKXbyclJpufu7i5ba4nAnj17tpRggl2vXj0cOHBANjPW/K5du6SEULrZrFjbt2/flpmihBKg9u3bo1+/frLJUzII8rfffiubY1RUlGzelDrGR2mmhLCgBIASSbXDuI8dOybjpTSzZbBiWUBWKiucTZ4F79Gjh0yXlUTgqQZYpsaNG0szjGmzgilEvL97924MHz5cgsiWRnB5jxLOyvfw8JD3CPDEiRNx4sQJKRiUZsZtZ2eXL2zHjx+XcbESig02gWEijCgkJESCwUEPC88mQwlhk2ah2HzPnz+Pmzdv5qsVNj0Cygzw2KxZM1lQ6nNvb2+0aNFCVhgBpgqysbGRAFLnhoWFYc+ePbICCRQL2rVrV5nWli1bZGUQEKoqSjZbA/PL1sM0GA/DUg399ddfUqIdHR0xa9YsGcbY2FiCxUpkhRM8vkeAGa+np6fU+2w9ZILKVsV8s1V07txZCkLPnj0l+GxpvXv3lqqWcT4K7ELtbGaS0vXgwQN5zo6G12yWCmuHUYjnfMb7fK68rx2OR14zTp7zyHeU50p62u8pcWrnQ3munCvpKfcUUvKrpKfkTUlD+6ikp31PSV9h5f3C8qRNhYFdqGRXUOmpAuwnSBVgP0EqNtjUV2uysjA3Ix1z55AzKjif0yUuNI8Lo0eCXZgj6u7dO/jiq6/RzKg3vutui++621RwPtuiqVFvNPzmG13YJD0S7MIk+86d22jxnTFmrPwVs7fdwKyt1ypYw8QjYvkBNG3aTBc2SSUDu20HTFmwCwm5pxG/9mQFa5h4hMz7Ac2aGejCJqkC7DLkUoFdmM6uAPvfuVRgV0h28bhUYFdIdvG4VGBXSHbxuALsJ8ilArtCjRSPSwV2hWQXj19YsJl2ct55pGy8mM+8ftp5euHAJrCRK3/FsKkL4ewbC1ffGHkcHrYIUasPI2XjhQLvPAl+4cAm0F7hS+AwPBATQyMRG5+IhIREeQycMgP2wwIwMmIZUjZdLPBueXO5gT19+S9I23wFSRvOIiH3VIGEy4MJ4OCgNAweMQ6rVq7AbzdvPJS3mzeuY0XmcriPGAuPSbOR+oQAZ/mTNpyTeIQtPYCmZQU210F806geOvTsBfNB0zA6Zj1ic87KhKTOXFc+0p688QK8IzMxaMQ4HNy/TzdbD9Hen3fDffg4jI5aieS88lEpLCfLy3JHrzkF7xk56O0agg7du6NZ0ya6WZJUbLDv3LmH9u3qYO0ygewVbyAwoA7M+7dAJws3OPrOROjCfUjJuyQzkrjuTIFMloQpOTFrjsHJOwRLFi3SzVKhtGD+fBk+Nkf9vm6cxedTSFx/RlZ6Ut5FTJr7E2xGJaKTuQP6WTfHpOA6WL/6dWQvETBo1lQ3O5KKDfbt2/dg0ulTXD8lgFsCN04KnNovsH9HVaSnvAVn549g1K0Dejn5wSd6DeKyTyJp/TkkUuJLWGhW3OjoVRg7cRquXP5nOdej6Py5MxgTMA1j47ORnHeuQJxFYVYSBYYqIjrrGLzCl8PUdjSMTdti8KDaWJjxJg7+WAWnDwjcPC2A2wKXjxPsMvJnE+zOHT/FpaNqsCXfVh//uKJO9MpxFbblvoSA8a+hW486MO41AC5+cQhdsFMDuMIFC6jLcTknZJN1Gh+P4ClhMg/M1+OYywmCQsLg7Jcg32c8unEXZO28nUJw+hbYeYfBqHtv9Or1AaZNfhW7NlfHlRMCv50R+PPqw+Unn/u1PMG+qcW/aVhzn5m5f0ngwtFKmJNSDQ42r6BD16awcPWGb8wyRGQekBITm00gTsneXLvJs/MNSF2Pxs1awbxvP5ib95VrBLnk7HHMcAxPbtm+CybO3oKk9Wfz42Y6amuKKuo4olcfRfjSn+EdNgdmtu7o0PkreLjVROb8arh+Sl+WQ4LLcrJ8Slm1y/9EwS4CM8O7N+sjcKweeprVQo/+ZhjsH45Js/MwbfF+RKw4jNgcdfOl+piQnAvPoSN0s1Fk4uIZB/dh8Etaj5S8C0hYdwYxa05Ia2ra4j0ITMmC8+gAdO3TARbmryJish6O7NbDX9cL5v2x/KyBLZkScUcA9wWuHhdYkCrg5qiHPv0awWH4IPjMmImgmZswZcE++CblYYDTcBw6eCg/D1QRv//+F+7d/wv3tZjXvM/npN9/v4/c3PWwcvWBX/JmTJ63G4GpuRgZGo2BgwbCvG8djPQQyFkqcPeCAO5pVIKuxBaVSwN2YY6oMgFbm1mwuwL4Q10BuzYKTA0UcLB7DQ6DTeAVHADLweNgbGKG/fv2yzz8+usRrM2ZidzsWOTmxGtxLHLWpODAAXU4Lv1tZWgKp9ETMXTCSNi7tIKrQ2UkRQgc3aOubPyuqfiSAqzNzzzYusyCE/g/BW6cFliWLjBhrB6MO7yMoIkBMg/x8WmYm/IytuYIbF7zD29dK5CRVBnR0dNluIlB/ujSqRqmBgvkrRR4cE0ADzQAU4J10y4tlwbsclMjRWXGT+mDkHZ9bPRkmYfEpAwc3lNLVohsFQr/IXB49ytITIyW4WJjApC7XP2+VBFlIb2P4ucabIV/F1gxXyA2RgF7Dg7urKVuBdrh7ggc/FEL7OgA+Z6UZN04y4NLA/ZTUSOFsQ7YSS8i2M+qZFeAXZ6sgK3R2RVglydXSHYF2AW4NGA/1Q5S8T38JvD3fYHlcx+2Rg4RbJp7WuF4fWjnP2DHRAfI9yTY2uF00yorLg3YT1SyFQeWZrj8+2W1B/HMIX1kL6uB/n2rIyQkWOYhMTEDe7a9iXtXBe5d0mL6XbbURHx8lAw3aZI/nGyrYEfeS7h8TIVb5wrx1JUl+M802HyfquCOenR37YTAqQMCOzZUR+yMWrCx+xJtTXqhl0sATCzckZScIvOwYMFSJEY3waLZH2DB7I/yeVF6bcTNqI/09JkyHL9v/M7EEh36DkH7rsbw8PgYc9PewN7vq+DsQbWbFDc0AyIFfN08FoefKbC1HFA83jorcGyPwI95+lg05034+n6ObuYd0KnfcHhMWojYNacQk3UUdsODEBo6FX9o8kP1dvbcZZw8eRGnTl16iM+evfzQJ8z8lt7ZJwyx2ScRtuQg7H2SYNjTCZYDWyFk8sdYteRV7NkicHq/wL2LGuBL6pB66mAz08z8H0K6Lc8cENieK7B8QU1ERnwK9yHtYNLPAX09IxAw8wckbbiE1E2X5OwI2Td+DVzdBulmo1hk7+IJ34QcJG84L922qZsvI37tOYyKWoeeTsEwtewPr1EtEB/zIVYvroadeQIXD2vApp+G+S9KWUsDdok6SG0v3u9qvbtzg8CSdD3ER78Hv8CWsB1sjR4O/hg0aRmmZx5D2pZrciacc3zaMyeJ689iQtJa9O5jgXW5OVi7dgOysorKeVibu0G+16OvFfyS1z00ecAZI05OEPiUzVcRsuAAHHwz0MPOB85D+2JicBMkxb2FzHkCe7cK3D2vKZPGO1mo1JcG7CJLNo9UDfSo/SZw9CeB5XMEIqe9jMCgb+A1vh+sPMfBZlQqxid/j4T1l5C2RTMb/4i1J5y3DFu8G/09AtDdvDeGDXoHs5JrIzn6MRxTG+kpteFs/w5M+1rD0Wc6wpfufeTMPycruLgnbctVuVpgVHQe+o+Ig+0wb3j79UJwcF3EhFfH6oVqlSMBZ3m1pb68wL52UpPYnwK3zghsWiUQOUVg3JjaGO3XDUP8RsPeJw5Dp2YhbOkRpGy6olEPlK6izT+SObOSvOkyhobMhr/fu7hDJz/TZeX+G0Pgwq8CI0Z+idHRq5G2+eojgdZlZR1I6mauErgspX7w5EzY+0RhmP8IjPYzxvix7yI2TGB7jsA9JU8PBC4dK0uw79xDZ+M62JotkB4v4D3sZXgOaw4v/0EYPjkWniFL4Z/2o5SO1E2Xy2QtCSU8Zs0pDBzqi7S4GmrX6t8C+KsQhsCDGwLTJteC45hIJKw7V+qlDIrUp2y6jOis07J1ekxajOGTI+E1wRkeQxvDx6s65iULbMsRMDAoAdiF6Wz29I0afw1rl+4YEzYdoyKWYVzCZoQt/RVJG7jA8YLUjaUtoC4nbziLqYsPwdzWFDb9BDzdqsLTtRqGuP3DvPZwq4oBFlVg6WyHqFUnCvQDpWW11J9F8saLSFh/AVMXH8TYuI0YFbkEo6eGYoBTFzRtVmaLdG6jWUtDjEvIQ2w211ScVy9BK6X0Po5ZSLYSc8eRGOzuBg+PQQgKCkR4eBjCwqbJI689PQapN2xxGYdZ264ViKesmeVWW07nEbPmNMbErpPbexRGhYFd6BYYCilr/UIX7Zb6VDfx8mI25enL9sFsgDtcnJxgb++AUaNGw2+CP8aOGyePvHZwcISN9QCY2QxRLz0r4xb2KGYepyzYWXZr/Z7WKlZKz/ikdbB1G46waVPl7jncTIY8dOjQ/HOOGgP8/TDAxQthS/aW2RK4onC5rWJ90mCzL/AMyYCrxwikpaXKXXWUnW1GjBiRf84dfqIiZ8DBfQR8E9fKStKNq7z4hQGbZqOdTyRc3T2QkT5bbktEKSZzWyHlnFsRJSbEw9FtCDwnZzzRhfEvDNhpmy/DxmsKLCz6YerUULlXFfeK4k5n3HyLR15zz6opU0JgaWUDhzFRspJ04yovfkHAprl1XjqkPAa5SVVB1cGNvSjNipTzmvf5nNvT2Y0M1fhBdOMrH34hwKZ5NX35AdgNGQ//CePl5oncuZJb1BFY6m8eec373F5uxNAhsBsejMTnRWc/yvR7kmDTIRU4axNs3EdiSoh650xuWccdL2mVULJ55DUlm+CP9RkFW09fWUnlPQZQuCRgP3Lj26cBtnox/Ap07mEB75FechNG7hfIjR25Lx+B55HXvM+dK91dXWDa1x5B6VuQKP0xBeMtay4J2M+cGuEXYkOnZKBt+44IDAiQmxtyZ0xubMuNE7lpIo+85v3ExESMGT0ahp16wCdqhaws3TjLg18MsDddxJCgVLljJlUFN7ilqlCY+7NqX/P5jIgIGHXsgiEh6bKydOMsDy4J2EUarj8xsPldy/qz8PCPg0mnDnKrUA5eqLe5NyyZI0jlnPf5fHp4GAzbG8IzOPWJfRP53IPNzi1y5S8Y6OEH066dMWzYMNkJ8lMO7mxMfc3dfHnkNe/z+fDhw2D4XWs4j5muGUWWv4+kJGA/U2qELtJJc3+AzSAfTA4OkpLLnXvZEXI3YI4YaY3wyGtuRqtI96iRI+A0MhgRKw49EYvkuQeb7tvxSWthaT8IKclqu5p7YtOeZkeo+Eh45DXv8zl5WugUdSXN2V7mfu3C+LkHm5aEd+QymJn3x8y0NAkobWpKNre55zb4tE545DXv87nczn9GBPoOdMH4xFzNdFzB+MuSSwX2s6CzJdjTF+G7du3g6Ogg96SmfubG4dynm51jr1695JHXvM/n6j2u7dGhsyl8ojOfiPlXKrCfBcmmP9prymw42A6Uksvd57llv6IqyJRm7Ws+Z7jIyBnob2UF7/BFFWA/jjkVFrXqMNzHRWC0t5fctZ2jQ/6AgqBSf5NpZyvnvM/nDDdjRgQc7W0xYsrsJzKr9JyDfQZhi/egn8tIDPEcLC0NSjGH6/y/AYfo/FkFt9RXflrB+8pwnv9DGGjVH46jQhG1+kiZT0LrcqnAfto6W5p9GdvQra+dnOrifwjos+Y/F+hC5U8qFJ8Ij7zmfT5nON4b6ukBSxdv+TVvYm75SnepwH7aks0lEf4p69GtVz8sWbw4XydTTYwbN05aHNq6mte8r6gZHtNSU9BngAuC0reWu/n3/IOdnAtT/gJl2bJig01eumQxTHv1k5X20Fq/cuDnGmyuhBodsQitWhjIaTB2hGT+ioW/WOHQnX9f0j7yPp9TZzPseF9fNDVoDr+knHK3tZ9bsNW75xzFIP84uDg7yiE4dTN1MQctHMgo//aija3864v3+ZzhGJ6jy95mPTAmainiy3nI/lyDHZF5ENYe4zExMEDazuz4+NspqgeCSB8J5x3pfKKpR/8I7/M5wzE8p9A4bznYPxbRWUfLddHOcwz2aWlBdLd0QmxMtASR1ggtDJ7T6cS/NlWtWhV6enrMPD766CP5wzXa28rfl3juP8EPAwaPl5VXnubf8wv2utPqpVytjTBs2FBpMys/daOziX/TU6lUMuPazB/DUVdzvR/DU5c7OTnCqLslwpb8XL55fp7BDp3/AwxatIL/hAn5qoOSyukv/rVPF2jyW2+9JaWbszWKSuH7zdp0QCjzXI56+/kFO/cUJs5cDyMjQ9nR0ZxTpryoQj744IMCQGuDTR3P8HwvMDAAzVu2lpX3zIL9NEeQsdnHMXRSKnp0N5UzL7QyKNE8Uh9TXegCTX7zzTelGqFlooTndcsWBghMyUX82vLLc6nAfpqSHZ11BFaD/eDoYC/1Lq0LDli4vIw6++233y4ANPn111+X02SUbobne7S7e3Y3hefEZFmJummVFT+fYOeekvOOJuYOiI2JyTfzFL8I/7/7b2rkP//5jwSaIDM836M68RvviwEeExC9+nC5zUc+l2ArNvZ3xt3lNp+KrqY3j25WqoZ/A5s6myArP1Hme+xUExMSYNLXQVZiednapQL7aelsNdgHYNCytZwGUxbfUB2oV6lOeaTOpiuW0s3wymKe+Pg4tDA0KVdbu1RgPy3JJk/O2ArDdu3UbtKhQ+V6ES4Lpt+agL/zzjsFgCZTZ/P/u6wQhud7nC5jPAYt2mBG5oEKsHV5ROgcONjbS6nkT5Cpezkc55HTY++//34BoMnU2ewYqXqU8HyfEs7//k5K31IgrbLi5xJsblJrPSxISjD1M60P7UHKozpI6mxOItC+Zni+pywvdnZywvApGQXSKyt+TsE+jo69HaRFwV0VaCfTq6csmqTTif9nr1y5smT6RZTz//73v3Jor4Tnke+zw/TyGoEBnoFF3HG4+FwqsMulg5S7+z5aZ8ZlH0f9pu2kH4QqgZJJKaevgz4PntP2Jqhk/nZbOed9+r4V34hil/NeLzMztO9p+2yCXdaSLWdKck4gNusIkrgJ+L98CRybfQyfflVPSrbyZQHVAW1sZXb9catYFRersuKV6oe62+A7E5kH3TTlzu/rTsulEyUd0rM80xbtLnuwpy7arfk/zAX5qXOy/MpVe39qfvn6D5gshH9SDuzGJ8DSOwJDQ+chJH0zEnJOqNd0aIEevmQPmjRpIi0JgkTACTABDJ4YiIzZs6T9zWcEUvnagPfmzZ2DRQsXyne17Wz6SoYPHYLGjb5F3JqjD30fyVWyBHrGsr0IW/AjolYckGXigkxtYVC+Mk7lJ+NcrKnzLGLZPgwKTEHTYnzh+1iwW35njIlpefCPXw2PoDTY+yXAaUKi9D3I77rzziNm9WEEz8xDTNZhJOWdkx3T+216QTTtDdF6IFSNu6BuV3tYeYchMGUtEtepJYtb5rtPiMM33zSCk70tpk1VS+j08HC4urnBqIc5LBwHY4inJyZNDJS6mMNzLsqh5Dp7DoPH0OFwdbSHz6hRcnIhJGQKxo8dg1ade+L1ugawGjFVAis/g15/FuGLf4Lj+DgYOfqipbU3TNwC4TwhAYGcSuPn0prKYIscHbEYHhNTEJTGOU1+Tq4WsLjsYzAeMBSVvmyNJk1L8M+DwnT23Tt30bCJAVr09cTHXZ1QqUlPNYANu6JJbzdErziIafO2w8w9AF93tYdrUBomJK7Bfw26QvQNgMolHiqnOAjneAjzAIjmfVGnkzUcfWNkYQLT1uNTIwuoGndDtS+bo1FTA1hZmGOwqzPeqtcCop0ThKEzxNdG+LChASz69EaAvz9cXF1R/aP6EAYWEI27o8ZXLdC4RWu4OdnD0rwXan1SF6K9M4RVCERTMxgPHIHwRbsk6O0sPaFq2hOikyeE2TgIIzeIJj3weTcnWAyZhNC525Cw9gSsR4bhzVa9ofetKb40dYSNd5iMI23zJbnqSq9xV4h+k8pOsu/dvYtPvv4Goo0dhPU0CKd4qFwSIazD8I6JMywdR6JpLzeo2tnJzBv0ckH9Nl2h6ukDlUM0VPaR/zCvXRIgevuhZqPOGDVjOZp3tYYw9YJgnANCUamlBRobdUOb7hbQN/GQ4VXOcVA5xUJ09sQHHSxgb2eHLj37QHQdDpVrkjo//UNQqb09Gphao6GxGaqYDIKwj4LKMRrCIQqinS1amjnCxHoYVK0sIRxjpBDwuYybwtA3EKKFBZqZuWDAsGDUbNoNwioUwjUJwmwsqrSxQlMzF4ycOheG3QdCv99ECIuJZffD5Ht376BO4xayMDJjErgoqIzdUOOdOnitqYkaLGa+bwDe+7o5Kjfu8jDIusyCdRmORka9UKO+IYRNuDpOAmMfBdFlmJptI9T389+Lg7CcjKotzVHz00YSpIcqki2ojz9Edx8IuxlQOWjeJdiMt401qjfooE5PVxA0cQjHWAgjF/zfJ99A9B6vrhA+c4xRV1onT7zd0Q6vfdIAerbT1WCXnWTfQZ1GzSEsgv7JPNnMB6LNAIh+E9WFdoyGXv9J0H/rQ6h6jX04bGFsNwOV29lAr8sQqCSoyrModXwSyELiICA20yG6jSw8DQoEK173XYble+YTNM8LyZMSzi5CClCh4VihlsEQJkOgsp8hW0OJJLswnf2vYOcXTFtCoqAydIBq4LSCmdRlSontdB2gi8jMR2GS+Tgu8nuaCi9wX4lHU6Esg0XgE5DsQjmqmOAxvsfF+QxzacAutmQXykUJ84JwacAuvWT/j/GLCraw07nWsG64J8oE+4l1kKVkAihsZ/zDNhFqttOc8x5NOPtIVHaKVt/XvKvnoBWP8r7ynoxDE7/m/XLhZ1myJRj54EagslMU3vRMxFtDkvAfz0TU883A5z6z8YZnItpOXowu4Zn4cGQqmgXMh01SDr4YMxt69lHQd4hEy6CF6DRtGcTA6fhwZBoa+8/DSy4x+GpcOhqMn4MqTtGSqzmrzTcxUFN5A6fLtMukEp41sGXhrNX8f+5x+O/QJNT2SsXnPrPQY8YKjF28DX1iVsEhNRdLdx1BWPZPcEpbh9V7T+CXC9fgMjMX8Rv2Ii5vL9K/P4TXBsejkmMUUrccwL6zV1DTKQpxefuwZt9JWMRlIWnTPqzccxzNAuejXchieGZslKB3CF2G2iNTYRC4AO+PSJX3hHW4Om8lBf5ZAruyYzQMJs6HVXw2uk7PhFnUKgxO3wDL+DUIXL4DyZv3Y/bWg2g/ZQkcU3KRvu0QfBZuhV3yWpiEZyJoxQ+wTc6B37LteMU9DntOX5ZAEeyZWw8iZ/9JdJueiR+OX0Dchp8xa9tB9IvLgkdGHobN3YTw7J9w6dZdfD0uHfvOXJHprN57HN4Ltsj3HFJyYTx1GWq6xkGl0ycUicsP7OBigU19WcM1FiGrd2Lhj4cRnvMT4jbsRfDKHyTwEWt3w3/5diz96agElIU/eO4qsvaewMfeaegxYyVCV++E68z1mLTqR7w9NAm7TxHsFFR2jJIVE5i5Q1bWxl/OIGrdbiRu3AvD0KVwmbUOI+ZtwqqfT8gKmbZml5R2tqrZ2w6ib8xqybtOXMTkVT/i1UHxUsXoluGxTLD7leFw/e6dO3jviwZqsJ3jCyb4CCYoA5NykL3vhCwUJYrH1sGLkLblIIbM2YjcAydhFLoEbSctwp5Tl+VzSmWnsOWIWf8zmgbMQ3zePiz/6ZhUJ1RF1MMLdx6GTVI2th05J9+JXrcHIat/RNCKH7Hq5+Oy8tgSOoctw8WbdzB51U7UHZeBJbuO4iWXWBhMXICInN1o5DenxEBLH08vP4ldYVRssB88eABnt0FQffgNRDtHtcOpMJ9BIcyOqGnAfBy5cB3NA+fjDfd4qZOTNu6X0tglfDnWHjglpd4wZDEClu/AR95p6B+3Bu+NSEGLoIUS2G/85sIqfg0+GTUTevaR0HeIQpOA+Xh3WApaT16EL8fMRvOJ81HfNwM+i7Zg2NyNeHd4CmZ/fxBveCRgx7ELcE5bD+Npy5C9/xRE7xB4ZGySLaa6S6zG4VUw/4Uzh/Jx0pklmpqj5mdN5KclhVGxwSZdvHgRWatWopuFNcT79aWrU7o9H+NnoMR8PGom1uw7Ia0KYRWGuuPSMWj2BvSIXImX3eLwtW8GvpkwVzbl1z0SZGdV1Ukdr2LqqTvZcGnS5cctrQqNqcdwGmYHWt0lRlbIB14p0HeMktbJB16paBW0AO6zNkD0n4aodT9jxPzNEAPocSyY90KZ/hKm09wS1T6uD9chI7BlUx6uX7+uC5mkEoGt0OWLF7ByxQq06WQKUbsRBH3W0gVZuC4nUOx8Wk9aiNcHJ+TbwgoYD9vFapNQvlcC60Cxv7Vtc6Vy5D37SNlK2I/wXj3fdHzolVo0qaZHkzZ7WxtU/aAu7F0H44ft38v/vj+KSgW2QlevXJFzfQ0MWkN80Vo9I/MIKdcegJC1BydPkos9yKFeZkV1cJUgW1rbYOePP+D2rVu6kBRKhYH9yN3P/o34K9cb16/LjbE+qdcIeo26QlgGQdizMIVL+vPB6ryLgWFQdfbES580RE+z3tixfbv8bW1x6Jdffikc7Lp16/6r7nkcXbt2DQH+E1C7bkNUam0pbXLZPB8h7c8ca8xaToOpugzDK3Wbo7NJF2zetJGipVvkItGuXbvkR1baYA/iBb/CsrS0xPbt23GriM1El86ePYshnh6o3aA5Khnaq6eo2GwfmmB4xpgCwf7DchJElyF4s7ERjI2NkZ2dpVu8ItOVK1ewcuVKtGvXjiArYHcQQog2QoidQojbvFm9enW5VOD777/H7du3deMpEh06eBBOdrb4xKA9VAS994R/Zjd0C/u0WDN9JvoFQxi7o1aLLujc2QSZy5bqFqfIdP78eWRmZqJz584SYA1fFUJsrFKlyucEm/R/enp6XkKI7UKI+wz02muvyZVHW7duLZYu16Yd27bCzsYaH7UygWhjA2Hunz9fWaDwT4rlbHqcGuR2jqjVqju69zTDonlzdbNfZGKLpsFgamqqC/IaIYSNEKKSArQ2vaOnpzdaCLFVCPE3X+IidK6p27x5s24aRaa1Watga2uH91p1g2hhJQsqR6NPUqfLEV+cXCUgWtngzebd0MeiP+bNnokHf/6pm+Ui0ZkzZ+Tegj169NAG+boQYpkG5Oq6ABegKlWqfCaEGK1SqSjpMpJPP/1UrkCipJeE/nrwAMsXL8RAB2e83qQjREsrufZEPTgqR+tFGVZbh0G0HIBXvu2IfjYOmDsrDXdul6xvOnfunFza3K1bt3ydLIS4JYSYL4SwoqbQxbQoVE9PT2+USqXao4BOq4XqhT1tSejWbzexdME8WDq4oErdNhBtbB8/m11SprqgTd/KGlXrtoGlvSsWzk3H9atXdLNVJLp06ZJc3kadXKVKFQXk+yqVKkMI0UcI8YYugCWhhnp6et5CiCMK6LTLCTptyZLQpYsXsGTBfPS0sof4uAlEB3e1lJdFJ+oYC5VDDERbe+h90gQW9i5YtmghLl04r5uNIhFNYq4bNzQ0xEsvvaSA/KcQYrYQopsQ4j+6gJWW9DWSPkYIcY4J8oN9SjrXSLOTKAmdO3MaixcugGH3PhC1G0OYjlIvOSuJanGIgR6XknVwh/igIXpa2WJ1ZiYunj+nm2yRiNYYF3K2bNkSL7/8sgLyX0KIdCEETbkyB1mXqgohvlSpVIGazkDa6J999pncHOvGjRu6eS4SnT97Ri4DbtjaCKJOc7ULoKguXVYMQe7mBVG7IYxNe2H1qlXSl1MS4lwsPy1p1KiRNsg0GKiT2wohXtcFpbypmgb0SMVGr1atmgSdTU77h5hFpb///gsXzp9DTGwsPvz6W4iGXaAaMEVKbAGAFaat3McPoo4BDNq2x/Llmbh+7apu1EWiP/74Q3Z8VJFa6uKBEGKpEKJ1STu+sqQqlStXrq9Sqdi07jKD/Nbl888/lz+BuHfvnm6ZHku0XM6dPSv/tPRGna+hZ9AbKouJah8y1+vxODAMemZjoP91e3zeoLHcDJcOIvpsikvMI9//6quvtDu+3zV2Mgd9FKxnilSVKlUyUKlUKzVmkNwfpGHDhnJ3m5KMRgnc8WPHMMHfHw0af4s3PqmLV79oglc/b4xaH3+BDkbG8i9MN2/e1H31scS46ZbgF2b16tXT3suErXStEMKQZdIt5DNH+vr6RkKIXEWnk7/77jtkZWWV2NlFun79Go4cOYITx4/j/v3itxiFLl++LEd8jRs3VgAmX9OA3Em3PM8F6evr91KpVOs0Q1dZKI62cnJycPVqyfRqaUgZVtO60AL5ohBitb6+vqlu/p9H0tPT0xuoUqko6TdYQI66uEUcQS+p9VIcOnnypLR02rdvrw3yBc2w2kw3wy8C1dDT03MWQuQoHWnNmjXlt4vZ2dklsl4eRydOnJDb0HXs2FEb5EtCiAVCCHPN2OHFpRo1arwlhHBXqVQEXQLAT6Lp1iXoJbEmdOn06dPya99OnTppg0xVxhGf+Xvvvfd4B9GLRFWrVv1QCOGmUqk2KIBw0y1+qbthwwZd/IpE9F1wMEJJrlSpkgIyLaNUIURPIcTLuvn4XyN6GN2EEDsU0DkwoqQX1dl1584dORdqZGSkPRihXz5FCNFFCPGabqL/60TQ3YUQBxXQv/jiCzg5OcnZj8I60j179sgPVGlWvvLKKwrIHPFRXdB3USZeuBeV9IQQn2pmjaSzi4ONWrVqSeC5YyX1ML1v3FSRaqdGjRr5elmlUtG64GDkifsunmeqLISoQ1+6tlv3X5iWzTyNJL+qG1EFFZ04d1dTCPGtEGKwEGK6SqViZ5cghPATQnQXQrz9LPouCqP/BxdcjZ+HaFy6AAAAAElFTkSuQmCC" alt="Logo del Liceo Isidora Zegers" />
+      </div>
+
+      <div class="nav-title">Módulos</div>
+      <div id="moduleNav"></div>
+
+      <div class="nav-title">Modo de juego</div>
+      <div id="modeNav"></div>
+
+      <div class="nav-title">Insignias</div>
+      <div id="badges" class="badges"></div>
+    </aside>
+
+    <main>
+      <section class="grid-2">
+        <article class="panel card" id="lessonPanel"></article>
+        <article class="panel card" id="visualPanel"></article>
+      </section>
+
+      <section class="grid-2">
+        <article class="panel card question-card" id="questionPanel"></article>
+        <article class="panel card" id="reportPanel"></article>
+      </section>
+    </main>
+
+    <footer>
+      Archivo HTML autónomo con CSS y JavaScript. MathJax se carga por CDN para renderizar expresiones \(P(A)\), \(A \cap B\), \(A \cup B\) y \(P(A \mid B)\). Si no hay internet, el contenido sigue visible en notación textual.
+    </footer>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'liz_probabilidad_3m_html_gamificada_v3_compartible';
+  const letters = ['A','B','C','D'];
+  const levelNames = ['Principiante','Exploradora','Estratega','Analista','Experta','Maestra de Probabilidad'];
+
+  const modules = {
+    laplace: {
+      id:'laplace', icon:'🎯', title:'Regla de Laplace', subtitle:'Casos favorables y casos posibles',
+      focus:'Calcular probabilidades simples y expresarlas como fracción, decimal y porcentaje.',
+      formula:'\\(P(A)=\\dfrac{\\text{casos favorables}}{\\text{casos posibles}}\\)',
+      keys:['Lo que busco va arriba.','Todo lo posible va abajo.','Una probabilidad puede escribirse como fracción, decimal o porcentaje.'],
+      example:['Experimento: lanzar un dado justo.','Evento A: obtener número par.','Casos favorables: {2,4,6}.','Casos posibles: {1,2,3,4,5,6}.','Resultado: \\(P(A)=\\frac{3}{6}=\\frac{1}{2}=0,5=50\\%\\).']
+    },
+    tree: {
+      id:'tree', icon:'🌳', title:'Espacio muestral y árbol', subtitle:'Ordenar posibilidades sin perder casos',
+      focus:'Construir espacios muestrales en experimentos de una o dos etapas.',
+      formula:'Cada camino completo del árbol representa un resultado del espacio muestral \\(S\\).',
+      keys:['Primero se identifican las etapas.','Luego se combinan todas las opciones.','Si hay m opciones y n opciones, hay \\(m\\cdot n\\) resultados.'],
+      example:['Etapa 1: colación {fruta, cereal}.','Etapa 2: bebida {agua, té, jugo}.','Total: \\(2\\cdot 3=6\\) combinaciones.','Ejemplo de resultado: (fruta, té).']
+    },
+    venn: {
+      id:'venn', icon:'🔵', title:'Diagramas de Venn', subtitle:'Unión, intersección y complemento',
+      focus:'Representar eventos y calcular probabilidades desde regiones.',
+      formula:'\\(A\\cap B\\): A y B al mismo tiempo.  \\(A\\cup B\\): A o B o ambos.',
+      keys:['En Venn primero se ubica la intersección.','Solo A se calcula como \\(n(A)-n(A\\cap B)\\).','La unión se calcula como \\(n(A)+n(B)-n(A\\cap B)\\).'],
+      example:['Total: 30 estudiantes.','A: usa parka, n(A)=18.','B: lleva paraguas, n(B)=15.','Intersección: n(A∩B)=10.','Solo A = 8; solo B = 5; unión = 23; fuera = 7.']
+    },
+    conditional: {
+      id:'conditional', icon:'🧭', title:'Probabilidad condicional', subtitle:'Cambiar el denominador cuando hay condición',
+      focus:'Calcular e interpretar probabilidades sabiendo que ocurrió una condición.',
+      formula:'\\(P(A\\mid B)=\\dfrac{P(A\\cap B)}{P(B)}=\\dfrac{n(A\\cap B)}{n(B)}\\), con \\(P(B)\\ne 0\\)',
+      keys:['La barra se lee “sabiendo que”.','En \\(P(A\\mid B)\\), primero se mira B.','La condición es el nuevo universo y va en el denominador.'],
+      example:['Durante 7 días, 5 fueron lluviosos.','En 3 de esos días lluviosos se llevó paraguas.','Sabiendo que llovió, el universo ya no es 7 sino 5.','Resultado: \\(P(\\text{paraguas}\\mid\\text{lluvia})=\\frac{3}{5}=0,6=60\\%\\).']
+    }
+  };
+
+  const modes = {
+    practice:{id:'practice',icon:'📘',title:'Práctica',desc:'Pistas y explicación paso a paso. +10 XP'},
+    challenge:{id:'challenge',icon:'⚡',title:'Desafío',desc:'Más puntaje, menos ayuda. +15 XP'},
+    survival:{id:'survival',icon:'❤️',title:'Supervivencia',desc:'5 vidas. Cada error descuenta una vida.'},
+    exam:{id:'exam',icon:'📝',title:'Modo examen',desc:'10 preguntas mixtas y reporte final.'},
+    boss:{id:'boss',icon:'👑',title:'Jefe final',desc:'Caso integrador: Tormenta en Puerto Montt.'}
+  };
+
+  const defaultState = {
+    studentName:'Estudiante', module:'laplace', mode:'practice', font:1, contrast:false,
+    xp:0, coins:0, streak:0, lives:5, answered:0, correct:0, wrong:0,
+    byModule:{laplace:{a:0,c:0}, tree:{a:0,c:0}, venn:{a:0,c:0}, conditional:{a:0,c:0}},
+    badges:[], currentQuestion:null, selected:null, feedback:null,
+    exam:{active:false, questions:[], index:0, correct:0, remaining:720, finished:false}
+  };
+
+  let state = loadState();
+  let timerId = null;
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredClone(defaultState);
+      return {...structuredClone(defaultState), ...JSON.parse(raw)};
+    }catch(e){ return structuredClone(defaultState); }
+  }
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=b; b=a%b; a=t; } return a || 1; }
+  function frac(n,d){ const g=gcd(n,d); n/=g; d/=g; return d===1 ? String(n) : `${n}/${d}`; }
+  function percent(n,d){ return `${Math.round((n/d)*100)}%`; }
+  function decimalComma(n,d){ return (n/d).toFixed(2).replace('.',',').replace(/,00$/,'').replace(/0$/,''); }
+  function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function sample(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); }
+  function uniqueOptions(correct, distractors){
+    const set = new Set([correct]);
+    for(const d of distractors){ if(String(d)!==String(correct)) set.add(String(d)); if(set.size>=4) break; }
+    let fallback = ['0','1/2','1/3','2/3','25%','50%','75%','12','8','6','4'];
+    for(const f of fallback){ if(set.size>=4) break; set.add(f); }
+    return shuffle([...set].slice(0,4));
+  }
+  function answerIndex(options, correct){ return options.findIndex(x=>String(x)===String(correct)); }
+  function clean(s){ return String(s); }
+
+  function level(){ return Math.min(6, Math.floor(state.xp/120)+1); }
+  function xpInLevel(){ return state.xp % 120; }
+  function showToast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 2600);
+  }
+  function awardBadge(id,label){
+    if(!state.badges.includes(id)){
+      state.badges.push(id);
+      showToast(`Insignia desbloqueada: ${label}`);
+    }
+  }
+  function checkBadges(){
+    if(state.correct>=1) awardBadge('inicio','Inicio seguro');
+    if(state.streak>=3) awardBadge('racha3','Racha de fuego');
+    if(state.streak>=7) awardBadge('racha7','Precisión alta');
+    for(const [id,stats] of Object.entries(state.byModule)){
+      if(stats.c>=5) awardBadge(`m_${id}`, modules[id].title);
+    }
+    if(state.correct>=25) awardBadge('25ok','Entrenamiento sostenido');
+    if(level()>=5) awardBadge('nivel5','Analista experta');
+  }
+
+  function makeLaplaceQuestion(){
+    const kind = rnd(1,6);
+    if(kind===1){
+      const objects = sample(['fichas','lápices','tarjetas','pelotas','bolitas']);
+      const colors = shuffle(['rojas','azules','verdes','negras','amarillas']).slice(0,3);
+      const counts = colors.map(()=>rnd(2,9));
+      const idx = rnd(0,2);
+      const total = counts.reduce((a,b)=>a+b,0);
+      const correct = frac(counts[idx], total);
+      const options = uniqueOptions(correct,[frac(total,counts[idx]), frac(counts[idx], Math.max(1,total-counts[idx])), frac(counts[(idx+1)%3], total), frac(counts[idx]+counts[(idx+1)%3], total)]);
+      return {
+        module:'laplace', type:'laplace', difficulty:'media',
+        prompt:`En una bolsa hay ${counts[0]} ${objects} ${colors[0]}, ${counts[1]} ${colors[1]} y ${counts[2]} ${colors[2]}. Si se extrae una al azar, ¿cuál es la probabilidad de sacar una ${colors[idx].replace(/s$/,'')}?`,
+        options, answer:answerIndex(options,correct),
+        hint:'Cuenta primero todos los objetos. Luego identifica cuántos cumplen el evento pedido.',
+        explanation:`Casos posibles: ${total}. Casos favorables: ${counts[idx]}. Por Laplace, \\(P=\\frac{${counts[idx]}}{${total}}=${correct}\\).`,
+        visual:{type:'bag', colors, counts}
+      };
+    }
+    if(kind===2){
+      const list = [[1,2],[1,4],[3,4],[3,5],[2,5],[1,5],[7,10],[3,10],[2,3],[4,5]];
+      const [n,d] = sample(list);
+      const correct = percent(n,d);
+      const options = uniqueOptions(correct,[`${Math.round((n/d)*10)}%`, `${Math.round((d/n)*10)}%`, `${Math.round((n/d)*1000)}%`, `${n}/${d}`]);
+      return {
+        module:'laplace', type:'conversion-porcentaje', difficulty:'básica',
+        prompt:`¿Cuál es el porcentaje equivalente a \\(\\frac{${n}}{${d}}\\)?`,
+        options, answer:answerIndex(options,correct),
+        hint:'Divide numerador por denominador y luego multiplica por 100.',
+        explanation:`\\(\\frac{${n}}{${d}}=${decimalComma(n,d)}=${correct}\\).`,
+        visual:{type:'formula', lines:[`\\(\\frac{${n}}{${d}}\\to ${decimalComma(n,d)}\\to ${correct}\\)`]}
+      };
+    }
+    if(kind===3){
+      const colors = shuffle(['rojas','azules','verdes']).slice(0,3);
+      const counts = colors.map(()=>rnd(2,8));
+      const idx = rnd(0,2);
+      const total = counts.reduce((a,b)=>a+b,0);
+      const fav = total - counts[idx];
+      const correct = frac(fav,total);
+      const options = uniqueOptions(correct,[frac(counts[idx],total), frac(total,fav), frac(fav,counts[idx]), frac(counts[(idx+1)%3],total)]);
+      return {
+        module:'laplace', type:'complemento', difficulty:'media',
+        prompt:`Una caja tiene ${counts[0]} fichas ${colors[0]}, ${counts[1]} ${colors[1]} y ${counts[2]} ${colors[2]}. ¿Cuál es la probabilidad de NO sacar una ficha ${colors[idx].replace(/s$/,'')}?`,
+        options, answer:answerIndex(options,correct),
+        hint:'“No sacar” ese color significa sumar todos los otros colores.',
+        explanation:`No ${colors[idx]}: ${fav} fichas. Total: ${total}. Entonces \\(P=${frac(fav,total)}\\).`,
+        visual:{type:'bag', colors, counts}
+      };
+    }
+    if(kind===4){
+      const events = [
+        {txt:'obtener un número par', fav:[2,4,6]},
+        {txt:'obtener un número impar', fav:[1,3,5]},
+        {txt:'obtener un número primo', fav:[2,3,5]},
+        {txt:'obtener un número mayor que 4', fav:[5,6]},
+        {txt:'obtener un múltiplo de 3', fav:[3,6]},
+        {txt:'obtener un número menor que 3', fav:[1,2]}
+      ];
+      const ev = sample(events);
+      const correct = frac(ev.fav.length,6);
+      const options = uniqueOptions(correct,[frac(6,ev.fav.length), frac(Math.max(1,6-ev.fav.length),6), frac(ev.fav.length,3), String(ev.fav.length)]);
+      return {
+        module:'laplace', type:'dado-evento', difficulty:'media',
+        prompt:`Se lanza un dado justo. ¿Cuál es la probabilidad de ${ev.txt}?`,
+        options, answer:answerIndex(options,correct),
+        hint:'Cuenta cuántos resultados del 1 al 6 cumplen la condición.',
+        explanation:`Casos favorables: {${ev.fav.join(', ')}}. Hay ${ev.fav.length} favorables de 6 posibles. Entonces \\(P=${correct}\\).`,
+        visual:{type:'formula', lines:[`Casos posibles: \\(\\{1,2,3,4,5,6\\}\\)`,`Casos favorables: \\(\\{${ev.fav.join(',')}\\}\\)`,`\\(P=${correct}\\)`]}
+      };
+    }
+    if(kind===5){
+      const list = [[1,2],[3,4],[1,5],[2,5],[3,10],[7,10],[2,3],[4,5]];
+      const [n,d] = sample(list);
+      const correct = decimalComma(n,d);
+      const wrong1 = (n/d*10).toFixed(1).replace('.',',');
+      const wrong2 = (d/n).toFixed(2).replace('.',',');
+      const wrong3 = `${n},${d}`;
+      const options = uniqueOptions(correct,[wrong1,wrong2,wrong3,percent(n,d)]);
+      return {
+        module:'laplace', type:'conversion-decimal', difficulty:'básica',
+        prompt:`¿Cuál es el decimal equivalente a \\(\\frac{${n}}{${d}}\\)?`,
+        options, answer:answerIndex(options,correct),
+        hint:'Divide numerador por denominador.',
+        explanation:`\\(${n}\\div ${d}=${correct}\\).`,
+        visual:{type:'formula', lines:[`\\(\\frac{${n}}{${d}}=${correct}\\)`]}
+      };
+    }
+    const sectors = rnd(6,12);
+    const fav = rnd(1,sectors-1);
+    const correct = frac(fav,sectors);
+    const options = uniqueOptions(correct,[frac(sectors,fav), frac(sectors-fav,sectors), frac(fav,Math.max(1,sectors-fav)), percent(fav,sectors)]);
+    return {
+      module:'laplace', type:'ruleta', difficulty:'media',
+      prompt:`Una ruleta justa tiene ${sectors} sectores del mismo tamaño. ${fav} sectores son azules. ¿Cuál es la probabilidad de obtener azul?`,
+      options, answer:answerIndex(options,correct),
+      hint:'En una ruleta justa, todos los sectores valen lo mismo: favorables sobre posibles.',
+      explanation:`Hay ${fav} sectores favorables de ${sectors} posibles. Entonces \\(P=\\frac{${fav}}{${sectors}}=${correct}\\).`,
+      visual:{type:'formula', lines:[`Sectores favorables: ${fav}`,`Sectores posibles: ${sectors}`,`\\(P=${correct}\\)`]}
+    };
+  }
+
+  function makeTreeQuestion(){
+    const stageA = shuffle(['fruta','cereal','pan','yogur sin lactosa','galletas de arroz']).slice(0,rnd(2,3));
+    const stageB = shuffle(['agua','té','jugo','leche sin lactosa','mate cocido']).slice(0,rnd(2,4));
+    const total = stageA.length * stageB.length;
+    const kind = rnd(1,6);
+    if(kind===1){
+      const correct = String(total);
+      const options = uniqueOptions(correct,[String(stageA.length+stageB.length), String(total+1), String(Math.max(1,total-1)), String(stageA.length)]);
+      return {
+        module:'tree', type:'tree-count', difficulty:'básica',
+        prompt:`Una estudiante elige una colación {${stageA.join(', ')}} y una bebida {${stageB.join(', ')}}. ¿Cuántas combinaciones posibles hay?`,
+        options, answer:answerIndex(options,correct),
+        hint:'Multiplica la cantidad de opciones de la primera etapa por la cantidad de opciones de la segunda.',
+        explanation:`Hay ${stageA.length} opciones de colación y ${stageB.length} opciones de bebida. Total: \\(${stageA.length}\\cdot ${stageB.length}=${total}\\).`,
+        visual:{type:'tree', stageA, stageB}
+      };
+    }
+    if(kind===2){
+      const chosen = sample(stageA);
+      const correct = frac(stageB.length,total);
+      const options = uniqueOptions(correct,[frac(1,total), frac(stageA.length,total), frac(total,stageB.length), frac(1,stageB.length)]);
+      return {
+        module:'tree', type:'tree-prob-stageA', difficulty:'media',
+        prompt:`Si se elige una combinación al azar, ¿cuál es la probabilidad de que incluya ${chosen}?`,
+        options, answer:answerIndex(options,correct),
+        hint:`Cuenta todos los caminos que empiezan con ${chosen}.`,
+        explanation:`Con ${chosen} hay ${stageB.length} combinaciones favorables, de ${total} posibles. Entonces \\(P=${correct}\\).`,
+        visual:{type:'tree', stageA, stageB, highlight:chosen}
+      };
+    }
+    if(kind===3){
+      const valid = `(${stageA[0]}, ${stageB[0]})`;
+      const invalids = [`(${stageA[0]}, dado)`, `(${stageB[0]}, ${stageA[0]})`, `${stageA[0]} + ${stageB[0]}`, `(parka, 4)`];
+      const options = uniqueOptions(valid, invalids);
+      return {
+        module:'tree', type:'space-member', difficulty:'básica',
+        prompt:`Para el experimento “elegir una colación y luego una bebida”, ¿cuál alternativa pertenece correctamente al espacio muestral?`,
+        options, answer:answerIndex(options,valid),
+        hint:'Un resultado debe indicar una opción de cada etapa en orden.',
+        explanation:`Un resultado válido es un par ordenado: primero colación y luego bebida. Por eso ${valid} pertenece al espacio muestral.`,
+        visual:{type:'tree', stageA, stageB}
+      };
+    }
+    if(kind===4){
+      const aPick = sample(stageA);
+      const bPick = sample(stageB);
+      const correct = frac(1,total);
+      const options = uniqueOptions(correct,[frac(stageB.length,total), frac(stageA.length,total), frac(1,stageA.length), frac(1,stageB.length)]);
+      return {
+        module:'tree', type:'tree-exact-pair', difficulty:'media',
+        prompt:`Si se elige una combinación al azar, ¿cuál es la probabilidad de obtener exactamente (${aPick}, ${bPick})?`,
+        options, answer:answerIndex(options,correct),
+        hint:'En el espacio muestral, ese par ordenado corresponde a un solo camino.',
+        explanation:`Solo hay 1 combinación exactamente igual a (${aPick}, ${bPick}) de un total de ${total}. Entonces \\(P=${correct}\\).`,
+        visual:{type:'tree', stageA, stageB}
+      };
+    }
+    if(kind===5){
+      const chosen = sample(stageB);
+      const favorable = stageA.length;
+      const correct = String(favorable);
+      const options = uniqueOptions(correct,[String(stageB.length), String(total), String(Math.max(1,favorable-1)), String(favorable+1)]);
+      return {
+        module:'tree', type:'tree-count-stageB', difficulty:'media',
+        prompt:`¿Cuántos resultados del espacio muestral incluyen la bebida ${chosen}?`,
+        options, answer:answerIndex(options,correct),
+        hint:'Cada colación puede combinarse con la misma bebida.',
+        explanation:`La bebida ${chosen} puede combinarse con cada una de las ${stageA.length} colaciones. Por lo tanto, hay ${favorable} resultados.`,
+        visual:{type:'tree', stageA, stageB, highlight:chosen}
+      };
+    }
+    const stageC = shuffle(['mañana','tarde','noche','recreo']).slice(0,rnd(2,3));
+    const total3 = stageA.length * stageB.length * stageC.length;
+    const correct = String(total3);
+    const options = uniqueOptions(correct,[String(stageA.length+stageB.length+stageC.length), String(total), String(total3-1), String(total3+1)]);
+    return {
+      module:'tree', type:'three-stage-count', difficulty:'alta',
+      prompt:`Una estudiante elige una colación {${stageA.join(', ')}}, una bebida {${stageB.join(', ')}} y un momento del día {${stageC.join(', ')}}. ¿Cuántos resultados posibles hay?`,
+      options, answer:answerIndex(options,correct),
+      hint:'Ahora hay tres etapas: multiplica las opciones de las tres.',
+      explanation:`Hay ${stageA.length} opciones en la primera etapa, ${stageB.length} en la segunda y ${stageC.length} en la tercera. Total: \\(${stageA.length}\\cdot ${stageB.length}\\cdot ${stageC.length}=${total3}\\).`,
+      visual:{type:'formula', lines:[`Etapa 1: ${stageA.length}`,`Etapa 2: ${stageB.length}`,`Etapa 3: ${stageC.length}`,`\\(Total=${stageA.length}\\cdot ${stageB.length}\\cdot ${stageC.length}=${total3}\\)`]}
+    };
+  }
+
+  function randomVennData(){
+    let total,a,b,i,union;
+    do{
+      total = rnd(28,42);
+      a = rnd(12,26);
+      b = rnd(10,24);
+      i = rnd(4, Math.min(a,b)-2);
+      union = a + b - i;
+    }while(union>total || total-union<0 || a-i<0 || b-i<0);
+    return {total,a,b,i,onlyA:a-i,onlyB:b-i,union,neither:total-union};
+  }
+  function makeVennQuestion(){
+    const d = randomVennData();
+    const contexts = [
+      {A:'usa parka', B:'lleva paraguas'},
+      {A:'prefiere té', B:'prefiere jugo'},
+      {A:'llega en micro', B:'usa botas de lluvia'},
+      {A:'estudió con guía', B:'practicó con la app'},
+      {A:'asistió a reforzamiento', B:'resolvió el ticket de salida'},
+      {A:'vino con chaqueta', B:'trajo calculadora'}
+    ];
+    const ctx = sample(contexts);
+    const asks = [
+      {txt:`¿Cuántas estudiantes están en solo A?`, correct:String(d.onlyA), exp:`Solo A = n(A)-n(A∩B) = ${d.a}-${d.i}=${d.onlyA}.`},
+      {txt:`¿Cuántas estudiantes están en solo B?`, correct:String(d.onlyB), exp:`Solo B = n(B)-n(A∩B) = ${d.b}-${d.i}=${d.onlyB}.`},
+      {txt:`¿Cuántas estudiantes están en A ∪ B?`, correct:String(d.union), exp:`Unión = n(A)+n(B)-n(A∩B) = ${d.a}+${d.b}-${d.i}=${d.union}.`},
+      {txt:`¿Cuántas estudiantes no están en A ni en B?`, correct:String(d.neither), exp:`Fuera = total - unión = ${d.total}-${d.union}=${d.neither}.`},
+      {txt:`¿Cuál es \\(P(A\\mid B)\\)?`, correct:frac(d.i,d.b), exp:`La condición es B, por eso el denominador es n(B)=${d.b}. Favorables dentro de B: n(A∩B)=${d.i}. Resultado: \\(P(A\\mid B)=\\frac{${d.i}}{${d.b}}=${frac(d.i,d.b)}\\).`},
+      {txt:`¿Cuál es \\(P(B\\mid A)\\)?`, correct:frac(d.i,d.a), exp:`La condición es A, por eso el denominador es n(A)=${d.a}. Favorables dentro de A: n(A∩B)=${d.i}. Resultado: \\(P(B\\mid A)=\\frac{${d.i}}{${d.a}}=${frac(d.i,d.a)}\\).`},
+      {txt:`¿Cuál es \\(P(A\\cap B)\\)?`, correct:frac(d.i,d.total), exp:`La intersección tiene ${d.i} casos de un total de ${d.total}. Entonces \\(P(A\\cap B)=\\frac{${d.i}}{${d.total}}=${frac(d.i,d.total)}\\).`},
+      {txt:`¿Cuál es \\(P(A\\cup B)\\)?`, correct:frac(d.union,d.total), exp:`La unión tiene ${d.union} casos de un total de ${d.total}. Entonces \\(P(A\\cup B)=\\frac{${d.union}}{${d.total}}=${frac(d.union,d.total)}\\).`},
+      {txt:`¿Cuál es la probabilidad de NO pertenecer a A?`, correct:frac(d.total-d.a,d.total), exp:`No pertenecer a A significa estar fuera de A: ${d.total-d.a} casos de ${d.total}. Entonces \\(P(A^c)=\\frac{${d.total-d.a}}{${d.total}}=${frac(d.total-d.a,d.total)}\\).`},
+      {txt:`¿Cuál es la probabilidad de pertenecer exactamente a uno de los dos conjuntos?`, correct:frac(d.onlyA+d.onlyB,d.total), exp:`Exactamente uno significa solo A o solo B: ${d.onlyA}+${d.onlyB}=${d.onlyA+d.onlyB}. Entonces \\(P=\\frac{${d.onlyA+d.onlyB}}{${d.total}}=${frac(d.onlyA+d.onlyB,d.total)}\\).`}
+    ];
+    const ask = sample(asks);
+    const distractors = ask.correct.includes('/') ? [frac(d.a,d.total), frac(d.b,d.total), frac(d.i,d.a), frac(d.i,d.b), frac(d.union,d.total), frac(d.onlyA,d.total)] : [String(d.a), String(d.b), String(d.i), String(d.total-d.a), String(d.total-d.b), String(d.union)];
+    const options = uniqueOptions(ask.correct, distractors);
+    return {
+      module:'venn', type:'venn', difficulty:'media',
+      prompt:`En un curso de ${d.total} estudiantes: ${d.a} ${ctx.A}, ${d.b} ${ctx.B} y ${d.i} cumplen ambas condiciones. Sea A = “${ctx.A}” y B = “${ctx.B}”. ${ask.txt}`,
+      options, answer:answerIndex(options,ask.correct),
+      hint:'Primero ubica la intersección. Luego calcula solo A, solo B, unión, complemento o condición según lo pedido.',
+      explanation:ask.exp,
+      visual:{type:'venn', ...d, labelA:'A', labelB:'B'}
+    };
+  }
+
+  function randomTable(){
+    const rows = ['Centro','Mirasol','Alerce'];
+    const cols = ['Cableado domiciliario','Alumbrado público','Sobrecarga eléctrica'];
+    const data = rows.map(()=>cols.map(()=>rnd(4,13)));
+    const rowTotals = data.map(r=>r.reduce((a,b)=>a+b,0));
+    const colTotals = cols.map((_,j)=>data.reduce((s,r)=>s+r[j],0));
+    const total = rowTotals.reduce((a,b)=>a+b,0);
+    return {rows,cols,data,rowTotals,colTotals,total};
+  }
+  function makeConditionalQuestion(){
+    const t = randomTable();
+    const r = rnd(0,2), c = rnd(0,2);
+    const kind = rnd(1,8);
+    let correct, promptEnd, exp;
+    if(kind===1){
+      correct = frac(t.rowTotals[r], t.total);
+      promptEnd = `¿Cuál es \\(P(A)\\), si A = “el registro corresponde a ${t.rows[r]}”?`;
+      exp = `Hay ${t.rowTotals[r]} registros de ${t.rows[r]} de un total de ${t.total}. Entonces \\(P(A)=\\frac{${t.rowTotals[r]}}{${t.total}}=${correct}\\).`;
+    }else if(kind===2){
+      correct = frac(t.colTotals[c], t.total);
+      promptEnd = `¿Cuál es \\(P(B)\\), si B = “el origen es ${t.cols[c]}”?`;
+      exp = `Hay ${t.colTotals[c]} registros de ${t.cols[c]} de un total de ${t.total}. Entonces \\(P(B)=\\frac{${t.colTotals[c]}}{${t.total}}=${correct}\\).`;
+    }else if(kind===3){
+      correct = frac(t.data[r][c], t.total);
+      promptEnd = `¿Cuál es \\(P(A\\cap B)\\), si A = “${t.rows[r]}” y B = “${t.cols[c]}”?`;
+      exp = `La celda común tiene ${t.data[r][c]} registros de un total de ${t.total}. Entonces \\(P(A\\cap B)=\\frac{${t.data[r][c]}}{${t.total}}=${correct}\\).`;
+    }else if(kind===4){
+      correct = frac(t.data[r][c], t.colTotals[c]);
+      promptEnd = `¿Cuál es \\(P(A\\mid B)\\), si A = “${t.rows[r]}” y B = “${t.cols[c]}”?`;
+      exp = `La condición B tiene ${t.colTotals[c]} registros. Dentro de B, ${t.data[r][c]} corresponden a ${t.rows[r]}. Entonces \\(P(A\\mid B)=\\frac{${t.data[r][c]}}{${t.colTotals[c]}}=${correct}\\).`;
+    }else if(kind===5){
+      correct = frac(t.data[r][c], t.rowTotals[r]);
+      promptEnd = `¿Cuál es \\(P(B\\mid A)\\), si A = “${t.rows[r]}” y B = “${t.cols[c]}”?`;
+      exp = `La condición A tiene ${t.rowTotals[r]} registros. Dentro de A, ${t.data[r][c]} son de ${t.cols[c]}. Entonces \\(P(B\\mid A)=\\frac{${t.data[r][c]}}{${t.rowTotals[r]}}=${correct}\\).`;
+    }else if(kind===6){
+      correct = frac(t.total - t.rowTotals[r], t.total);
+      promptEnd = `¿Cuál es la probabilidad de que el registro NO corresponda a ${t.rows[r]}?`;
+      exp = `Los registros que no corresponden a ${t.rows[r]} son ${t.total - t.rowTotals[r]} de ${t.total}. Entonces \\(P(A^c)=\\frac{${t.total - t.rowTotals[r]}}{${t.total}}=${correct}\\).`;
+    }else if(kind===7){
+      correct = frac(t.total - t.colTotals[c], t.total);
+      promptEnd = `¿Cuál es la probabilidad de que el origen NO sea ${t.cols[c]}?`;
+      exp = `Los registros que no tienen origen ${t.cols[c]} son ${t.total - t.colTotals[c]} de ${t.total}. Entonces la probabilidad es \\(\\frac{${t.total - t.colTotals[c]}}{${t.total}}=${correct}\\).`;
+    }else{
+      correct = frac(t.rowTotals[r]-t.data[r][c], t.rowTotals[r]);
+      promptEnd = `Sabiendo que el registro corresponde a ${t.rows[r]}, ¿cuál es la probabilidad de que NO sea por ${t.cols[c]}?`;
+      exp = `La condición es ${t.rows[r]}, por lo que el denominador es ${t.rowTotals[r]}. Los registros de ${t.rows[r]} que NO son por ${t.cols[c]} son ${t.rowTotals[r]-t.data[r][c]}. Entonces \\(P=\\frac{${t.rowTotals[r]-t.data[r][c]}}{${t.rowTotals[r]}}=${correct}\\).`;
+    }
+    const options = uniqueOptions(correct,[frac(t.data[r][c],t.total), frac(t.data[r][c],t.rowTotals[r]), frac(t.data[r][c],t.colTotals[c]), frac(t.rowTotals[r],t.total), frac(t.colTotals[c],t.total), frac(t.total-t.rowTotals[r],t.total), frac(t.total-t.colTotals[c],t.total)]);
+    return {
+      module:'conditional', type:'conditional-table', difficulty:'alta',
+      prompt:`La tabla muestra registros ficticios de incidentes en Puerto Montt. ${promptEnd}`,
+      options, answer:answerIndex(options,correct),
+      hint:'Identifica si se pide total general, intersección, complemento o una condición. La condición determina el denominador.',
+      explanation:exp,
+      visual:{type:'table', ...t}
+    };
+  }
+
+  function makeBossQuestion(){
+    const d = {total:40, a:26, b:22, i:14};
+    d.onlyA=d.a-d.i; d.onlyB=d.b-d.i; d.union=d.a+d.b-d.i; d.neither=d.total-d.union;
+    const asks = [
+      {q:'En la emergencia, ¿cuántas estudiantes usaron parka o paraguas?', correct:String(d.union), exp:`\\(n(A\\cup B)=26+22-14=34\\).`},
+      {q:'Sabiendo que una estudiante llevó paraguas, ¿cuál es la probabilidad de que también haya usado parka?', correct:frac(d.i,d.b), exp:`La condición es paraguas: denominador 22. Favorables: 14. \\(P(A\\mid B)=14/22=7/11\\).`},
+      {q:'¿Cuántas estudiantes no usaron ni parka ni paraguas?', correct:String(d.neither), exp:`Fuera de ambos: \\(40-34=6\\).`},
+      {q:'¿Cuál es la probabilidad de usar parka y paraguas al mismo tiempo?', correct:frac(d.i,d.total), exp:`Intersección sobre total: \\(14/40=7/20\\).`}
+    ];
+    const a = sample(asks);
+    const options = uniqueOptions(a.correct,[String(d.onlyA),String(d.onlyB),String(d.i),String(d.neither),frac(d.i,d.a),frac(d.i,d.b),frac(d.union,d.total)]);
+    return {
+      module:'venn', type:'boss', difficulty:'jefe final',
+      prompt:`Jefe final: “Tormenta en Puerto Montt”. En un curso de 40 estudiantes, 26 usaron parka, 22 llevaron paraguas y 14 hicieron ambas cosas. ${a.q}`,
+      options, answer:answerIndex(options,a.correct),
+      hint:'Dibuja mentalmente el Venn: primero intersección, luego solo A, solo B, unión y fuera.',
+      explanation:a.exp,
+      visual:{type:'venn', ...d, labelA:'Parka', labelB:'Paraguas'}
+    };
+  }
+
+  function makeQuestion(moduleId=state.module){
+    if(state.mode==='boss') return makeBossQuestion();
+    if(moduleId==='laplace') return makeLaplaceQuestion();
+    if(moduleId==='tree') return makeTreeQuestion();
+    if(moduleId==='venn') return makeVennQuestion();
+    if(moduleId==='conditional') return makeConditionalQuestion();
+    return makeLaplaceQuestion();
+  }
+  function makeMixedQuestion(){ return makeQuestion(sample(['laplace','tree','venn','conditional'])); }
+
+  function setModule(id){ state.module=id; state.mode = state.mode==='exam' && state.exam.active ? 'exam' : state.mode; newQuestion(); }
+  function setMode(id){
+    state.mode=id;
+    state.selected=null; state.feedback=null;
+    if(id==='survival') state.lives=5;
+    if(id==='exam') startExam(); else { stopExamTimer(); state.exam.active=false; state.exam.finished=false; newQuestion(); }
+  }
+  function newQuestion(){
+    state.selected=null; state.feedback=null;
+    if(state.mode==='exam' && state.exam.active){
+      state.currentQuestion = state.exam.questions[state.exam.index] || null;
+    }else{
+      state.currentQuestion = makeQuestion();
+    }
+    saveState(); render();
+  }
+  function startExam(){
+    state.exam = {active:true, questions:Array.from({length:10},()=>makeMixedQuestion()), index:0, correct:0, remaining:720, finished:false};
+    state.currentQuestion = state.exam.questions[0];
+    state.selected=null; state.feedback=null;
+    startExamTimer();
+    saveState(); render();
+  }
+  function startExamTimer(){
+    stopExamTimer();
+    timerId = setInterval(()=>{
+      if(state.mode==='exam' && state.exam.active && !state.exam.finished){
+        state.exam.remaining--;
+        if(state.exam.remaining<=0) finishExam();
+        saveState(); renderStatsOnly(); renderReport();
+      }
+    },1000);
+  }
+  function stopExamTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+  function finishExam(){
+    state.exam.active=false; state.exam.finished=true; state.feedback={ok:true,title:'Examen finalizado',text:`Resultado: ${state.exam.correct}/10 respuestas correctas.`};
+    const bonus = state.exam.correct>=8 ? 80 : state.exam.correct*5;
+    state.xp += bonus; state.coins += Math.max(1, Math.floor(state.exam.correct/2));
+    if(state.exam.correct>=8) awardBadge('exam8','Examen sólido');
+    stopExamTimer(); saveState(); render();
+  }
+
+  function answerQuestion(index){
+    if(state.selected!==null || !state.currentQuestion) return;
+    const q = state.currentQuestion;
+    const ok = index === q.answer;
+    state.selected = index;
+    state.answered++;
+    const mod = q.module || state.module;
+    if(!state.byModule[mod]) state.byModule[mod]={a:0,c:0};
+    state.byModule[mod].a++;
+    if(ok){
+      state.correct++; state.byModule[mod].c++; state.streak++;
+      let gain = state.mode==='challenge' ? 15 : state.mode==='survival' ? 14 : state.mode==='boss' ? 25 : 10;
+      if(state.streak>=3) gain += 5;
+      state.xp += gain;
+      state.coins += state.mode==='boss' ? 3 : 1;
+      state.feedback = {ok:true,title:'Correcto',text:q.explanation + ` Ganaste ${gain} XP.`};
+      if(state.mode==='exam') state.exam.correct++;
+    }else{
+      state.wrong++; state.streak=0;
+      if(state.mode==='survival') state.lives--;
+      state.feedback = {ok:false,title:'Revisa el procedimiento',text:q.explanation};
+    }
+    if(state.mode==='survival' && state.lives<=0){
+      state.feedback = {ok:false,title:'Fin de supervivencia',text:'Se acabaron las vidas. Reinicia el modo para volver a intentarlo.'};
+    }
+    checkBadges();
+    saveState(); render();
+  }
+  function nextAfterFeedback(){
+    if(state.mode==='exam' && state.exam.finished){ render(); return; }
+    if(state.mode==='exam' && state.exam.active){
+      state.exam.index++;
+      if(state.exam.index>=state.exam.questions.length){ finishExam(); return; }
+      state.currentQuestion = state.exam.questions[state.exam.index];
+      state.selected=null; state.feedback=null; saveState(); render(); return;
+    }
+    if(state.mode==='survival' && state.lives<=0) return;
+    newQuestion();
+  }
+  function useHint(){
+    if(!state.currentQuestion) return;
+    const q = state.currentQuestion;
+    if(state.mode==='challenge'){
+      if(state.coins<=0){ showToast('No tienes monedas suficientes para comprar una pista.'); return; }
+      state.coins--; saveState();
+    }
+    state.feedback = {ok:null,title:'Pista',text:q.hint};
+    render();
+  }
+  function speakCurrent(){
+    if(!('speechSynthesis' in window) || !state.currentQuestion) return showToast('Lectura no disponible en este navegador.');
+    window.speechSynthesis.cancel();
+    const q = state.currentQuestion;
+    const text = `${q.prompt}. Alternativas: ${q.options.map((o,i)=>`${letters[i]}: ${o}`).join('. ')}`;
+    const u = new SpeechSynthesisUtterance(text.replace(/\\\(.+?\\\)/g,''));
+    u.lang='es-CL'; u.rate=.96; window.speechSynthesis.speak(u);
+  }
+  function resetProgress(){
+    if(confirm('¿Reiniciar todo el progreso guardado en este navegador?')){
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      stopExamTimer();
+      init();
+    }
+  }
+
+  function render(){
+    document.body.classList.toggle('contrast', state.contrast);
+    document.documentElement.style.setProperty('--font-scale', state.font);
+    document.getElementById('studentName').value = state.studentName || '';
+    renderStatsOnly(); renderNav(); renderLesson(); renderVisualPanel(); renderQuestion(); renderReport(); typeset();
+  }
+  function renderStatsOnly(){
+    document.getElementById('xpValue').textContent = state.xp;
+    document.getElementById('levelValue').textContent = level();
+    document.getElementById('coinsValue').textContent = state.coins;
+    document.getElementById('streakValue').textContent = state.streak;
+    document.getElementById('levelName').textContent = levelNames[level()-1] || levelNames[levelNames.length-1];
+    document.getElementById('xpBar').style.width = `${Math.min(100,(xpInLevel()/120)*100)}%`;
+    renderBadges();
+  }
+  function renderBadges(){
+    const map = {'inicio':'Inicio seguro','racha3':'Racha de fuego','racha7':'Precisión alta','m_laplace':'Laplace','m_tree':'Árbol','m_venn':'Venn','m_conditional':'Condicional','25ok':'25 correctas','nivel5':'Nivel alto','exam8':'Examen sólido'};
+    const el = document.getElementById('badges');
+    el.innerHTML = state.badges.length ? state.badges.map(id=>`<span class="badge">${map[id]||id}</span>`).join('') : '<span class="empty-badge">Aún sin insignias.</span>';
+  }
+  function renderNav(){
+    document.getElementById('moduleNav').innerHTML = Object.values(modules).map(m=>`
+      <button class="module-btn ${state.module===m.id?'active':''}" data-module="${m.id}">
+        <span class="icon-bubble">${m.icon}</span><span><strong>${m.title}</strong><br><span class="small">${m.subtitle}</span></span><span>${state.byModule[m.id]?.c||0}/${state.byModule[m.id]?.a||0}</span>
+      </button>`).join('');
+    document.querySelectorAll('[data-module]').forEach(btn=>btn.addEventListener('click',()=>setModule(btn.dataset.module)));
+    document.getElementById('modeNav').innerHTML = Object.values(modes).map(m=>`
+      <button class="mode-btn ${state.mode===m.id?'active':''}" data-mode="${m.id}">
+        <span class="icon-bubble">${m.icon}</span><span><strong>${m.title}</strong><br><span class="small">${m.desc}</span></span><span></span>
+      </button>`).join('');
+    document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
+  }
+  function renderLesson(){
+    const m = modules[state.module];
+    const panel = document.getElementById('lessonPanel');
+    panel.innerHTML = `
+      <div class="pillrow"><span class="pill">${m.icon} ${m.title}</span><span class="pill">${state.mode==='exam'?'Modo examen':modes[state.mode].title}</span></div>
+      <h2>${m.subtitle}</h2>
+      <p>${m.focus}</p>
+      <div class="formula">${m.formula}</div>
+      <h3>Ideas clave</h3>
+      <ul class="key-list">${m.keys.map(k=>`<li>${k}</li>`).join('')}</ul>
+      <div class="lesson-box"><strong>Ejemplo guiado</strong><ol>${m.example.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+      ${state.module==='venn' ? renderVennLab() : ''}
+    `;
+    if(state.module==='venn') bindVennLab();
+  }
+  function renderVisualPanel(){
+    const panel = document.getElementById('visualPanel');
+    const q = state.currentQuestion || makeQuestion();
+    panel.innerHTML = `<h3>Visualización matemática</h3><p class="small">La representación cambia según la pregunta activa.</p><div class="visual-wrap">${renderVisual(q.visual)}</div>`;
+  }
+  function renderQuestion(){
+    const panel = document.getElementById('questionPanel');
+    const q = state.currentQuestion;
+    if(state.mode==='exam' && state.exam.finished){
+      panel.innerHTML = `<h2>Examen terminado</h2><p>Resultado: <strong>${state.exam.correct}/10</strong>.</p><button id="newExamBtn">Nuevo examen</button>`;
+      document.getElementById('newExamBtn').addEventListener('click',startExam); return;
+    }
+    if(!q){ state.currentQuestion = makeQuestion(); saveState(); return renderQuestion(); }
+    const examMeta = state.mode==='exam' && state.exam.active ? `<span class="pill">Pregunta ${state.exam.index+1}/10</span><span class="pill">⏱ ${fmtTime(state.exam.remaining)}</span>` : '';
+    const survivalMeta = state.mode==='survival' ? `<span class="pill">Vidas: ${'❤️'.repeat(Math.max(0,state.lives))}${'♡'.repeat(Math.max(0,5-state.lives))}</span>` : '';
+    panel.innerHTML = `
+      <div class="question-meta"><div class="pillrow"><span class="pill">${modules[q.module]?.icon||'🎲'} ${modules[q.module]?.title||'Mixto'}</span><span class="pill">Dificultad: ${q.difficulty}</span>${examMeta}${survivalMeta}</div></div>
+      <div class="question-text">${q.prompt}</div>
+      <div class="options">${q.options.map((op,i)=>optionHtml(op,i,q)).join('')}</div>
+      <div class="challenge-actions">
+        <button id="hintBtn" class="btn-soft" ${state.selected!==null?'disabled':''}>Pista${state.mode==='challenge'?' (-1 moneda)':''}</button>
+        <button id="nextBtn" ${state.selected===null?'disabled':''}>${state.mode==='exam'?'Continuar examen':'Nueva pregunta'}</button>
+        <button id="regenBtn" class="btn-ghost" ${state.selected!==null?'disabled':''}>Cambiar pregunta</button>
+      </div>
+      ${state.feedback ? `<div class="feedback ${state.feedback.ok===true?'ok':state.feedback.ok===false?'bad':''}"><h4>${state.feedback.title}</h4><p>${state.feedback.text}</p></div>` : ''}
+    `;
+    document.querySelectorAll('[data-option]').forEach(btn=>btn.addEventListener('click',()=>answerQuestion(Number(btn.dataset.option))));
+    document.getElementById('hintBtn').addEventListener('click',useHint);
+    document.getElementById('nextBtn').addEventListener('click',nextAfterFeedback);
+    document.getElementById('regenBtn').addEventListener('click',newQuestion);
+  }
+  function optionHtml(op,i,q){
+    let cls = 'option';
+    if(state.selected!==null){
+      if(i===q.answer) cls += ' correct';
+      if(i===state.selected && i!==q.answer) cls += ' incorrect';
+      if(i===state.selected) cls += ' selected';
+    }
+    return `<button class="${cls}" data-option="${i}" ${state.selected!==null?'disabled':''}><span class="letter">${letters[i]}</span><span>${clean(op)}</span></button>`;
+  }
+  function renderReport(){
+    const panel = document.getElementById('reportPanel');
+    const pct = state.answered ? Math.round((state.correct/state.answered)*100) : 0;
+    const angle = Math.round((pct/100)*360);
+    const rows = Object.values(modules).map(m=>{
+      const s = state.byModule[m.id] || {a:0,c:0};
+      const p = s.a ? Math.round(s.c/s.a*100) : 0;
+      return `<tr><td>${m.icon} ${m.title}</td><td>${s.c}/${s.a}</td><td>${p}%</td></tr>`;
+    }).join('');
+    const exam = state.mode==='exam' ? `<div class="lesson-box"><strong>Modo examen</strong><p>Progreso: ${state.exam.finished ? 'finalizado' : `${state.exam.index+1}/10`}. Tiempo: ${fmtTime(state.exam.remaining)}.</p></div>` : '';
+    panel.innerHTML = `
+      <h3>Reporte de avance</h3>
+      <div class="progress-ring"><div class="ring" style="--angle:${angle}deg"><span>${pct}%</span></div><div><strong>${state.correct}</strong> correctas de <strong>${state.answered}</strong> respondidas.<br><span class="small">Este reporte queda guardado en este navegador.</span></div></div>
+      ${exam}
+      <div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Correctas</th><th>%</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="lesson-box"><strong>Recomendación automática</strong><p>${recommendation()}</p></div>
+    `;
+  }
+  function recommendation(){
+    if(state.answered<5) return 'Responde al menos 5 preguntas para obtener una recomendación más estable.';
+    let weakest = null;
+    for(const id of Object.keys(modules)){
+      const s = state.byModule[id];
+      if(!s || s.a<3) continue;
+      const p = s.c/s.a;
+      if(!weakest || p<weakest.p) weakest = {id,p};
+    }
+    if(!weakest) return 'Sigue practicando de forma equilibrada en todos los módulos.';
+    if(weakest.p>=.75) return 'Desempeño sólido. Conviene pasar a Desafío o Jefe final para mezclar contenidos.';
+    return `Reforzar ${modules[weakest.id].title}. Usa pistas, revisa el ejemplo guiado y resuelve 5 preguntas adicionales de ese módulo.`;
+  }
+  function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+
+  function renderVisual(v){
+    if(!v) return '<p class="small">Responde preguntas para activar visualizaciones.</p>';
+    if(v.type==='venn') return vennSvg(v);
+    if(v.type==='tree') return treeSvg(v);
+    if(v.type==='table') return tableHtml(v);
+    if(v.type==='bag') return bagHtml(v);
+    if(v.type==='formula') return `<div class="formula">${v.lines.join('<br>')}</div>`;
+    return '';
+  }
+  function vennSvg(v){
+    return `
+      <svg viewBox="0 0 560 330" role="img" aria-label="Diagrama de Venn">
+        <rect class="venn-rect" x="18" y="20" width="524" height="286" rx="18"></rect>
+        <text class="svg-small" x="34" y="48">Universo S = ${v.total}</text>
+        <circle class="venn-a" cx="235" cy="165" r="112"></circle>
+        <circle class="venn-b" cx="325" cy="165" r="112"></circle>
+        <text class="svg-text" x="153" y="96">${v.labelA||'A'}</text>
+        <text class="svg-text" x="390" y="96">${v.labelB||'B'}</text>
+        <text class="svg-text" x="190" y="170">${v.onlyA}</text>
+        <text class="svg-text" x="278" y="170">${v.i}</text>
+        <text class="svg-text" x="380" y="170">${v.onlyB}</text>
+        <text class="svg-text" x="474" y="270">${v.neither}</text>
+        <text class="svg-small" x="162" y="196">solo A</text>
+        <text class="svg-small" x="265" y="196">A ∩ B</text>
+        <text class="svg-small" x="360" y="196">solo B</text>
+        <text class="svg-small" x="420" y="292">fuera</text>
+      </svg>
+      <div class="pillrow"><span class="pill">n(A)=${v.a}</span><span class="pill">n(B)=${v.b}</span><span class="pill">n(A∩B)=${v.i}</span><span class="pill">n(A∪B)=${v.union}</span></div>`;
+  }
+  function treeSvg(v){
+    const a = v.stageA, b = v.stageB;
+    const leftX=64, midX=240, rightX=438;
+    const height = Math.max(250, a.length * b.length * 42 + 70);
+    const rootY = height/2;
+    let yA = a.map((_,i)=> 55 + i*((height-110)/(Math.max(1,a.length-1))));
+    let leaves=[];
+    a.forEach((av,i)=>{ b.forEach((bv,j)=>{ leaves.push({av,bv, ai:i, y:55 + leaves.length*((height-110)/(a.length*b.length-1||1))}); }); });
+    let lines = '';
+    a.forEach((av,i)=>{ lines += `<line class="tree-line" x1="${leftX+46}" y1="${rootY}" x2="${midX-38}" y2="${yA[i]}"></line>`; });
+    leaves.forEach(l=>{ lines += `<line class="tree-line" x1="${midX+50}" y1="${yA[l.ai]}" x2="${rightX-55}" y2="${l.y}"></line>`; });
+    const nodesA = a.map((av,i)=>`<rect class="node" x="${midX-40}" y="${yA[i]-18}" width="100" height="36" rx="12"></rect><text class="svg-small" x="${midX-30}" y="${yA[i]+5}">${av}</text>`).join('');
+    const nodesB = leaves.map(l=>`<rect class="node" x="${rightX-58}" y="${l.y-16}" width="132" height="32" rx="12"></rect><text class="svg-small" x="${rightX-48}" y="${l.y+5}">(${l.av}, ${l.bv})</text>`).join('');
+    return `<svg viewBox="0 0 560 ${height}" role="img" aria-label="Diagrama de árbol"><text class="svg-small" x="22" y="25">Cada camino completo es un resultado del espacio muestral.</text>${lines}<rect class="node" x="${leftX-42}" y="${rootY-20}" width="92" height="40" rx="14"></rect><text class="svg-small" x="${leftX-30}" y="${rootY+5}">Inicio</text>${nodesA}${nodesB}</svg>`;
+  }
+  function tableHtml(v){
+    const head = `<tr><th>Sector / origen</th>${v.cols.map(c=>`<th>${c}</th>`).join('')}<th>Total</th></tr>`;
+    const rows = v.rows.map((r,i)=>`<tr><td>${r}</td>${v.data[i].map(x=>`<td>${x}</td>`).join('')}<td><strong>${v.rowTotals[i]}</strong></td></tr>`).join('');
+    const total = `<tr><td><strong>Total</strong></td>${v.colTotals.map(x=>`<td><strong>${x}</strong></td>`).join('')}<td><strong>${v.total}</strong></td></tr>`;
+    return `<div class="table-wrap"><table><thead>${head}</thead><tbody>${rows}${total}</tbody></table></div>`;
+  }
+  function bagHtml(v){
+    const total = v.counts.reduce((a,b)=>a+b,0);
+    return `<div class="lesson-box"><strong>Conteo visual</strong><p>Total de objetos: ${total}</p><div class="pillrow">${v.colors.map((c,i)=>`<span class="pill">${v.counts[i]} ${c}</span>`).join('')}</div><div class="formula">\\(P(A)=\\dfrac{\\text{favorables}}{${total}}\\)</div></div>`;
+  }
+
+  function renderVennLab(){
+    return `
+      <div class="lesson-box venn-lab">
+        <strong>Laboratorio de Venn</strong>
+        <p class="small">Modifica los datos y observa cómo cambian las regiones.</p>
+        <div class="input-grid">
+          <label class="field">Total S<input id="labTotal" type="number" min="1" value="30"></label>
+          <label class="field">n(A)<input id="labA" type="number" min="0" value="18"></label>
+          <label class="field">n(B)<input id="labB" type="number" min="0" value="15"></label>
+          <label class="field">n(A∩B)<input id="labI" type="number" min="0" value="10"></label>
+        </div>
+        <div id="labResult"></div>
+      </div>`;
+  }
+  function bindVennLab(){
+    ['labTotal','labA','labB','labI'].forEach(id=>document.getElementById(id).addEventListener('input',updateVennLab));
+    updateVennLab();
+  }
+  function updateVennLab(){
+    const total = Math.max(1, Number(document.getElementById('labTotal').value||0));
+    let a = Math.max(0, Number(document.getElementById('labA').value||0));
+    let b = Math.max(0, Number(document.getElementById('labB').value||0));
+    let i = Math.max(0, Number(document.getElementById('labI').value||0));
+    i = Math.min(i,a,b);
+    const onlyA = a-i, onlyB=b-i, union=a+b-i, neither=total-union;
+    const valid = union<=total && neither>=0;
+    document.getElementById('labResult').innerHTML = valid ? vennSvg({total,a,b,i,onlyA,onlyB,union,neither,labelA:'A',labelB:'B'}) + `<div class="formula">\\(P(A\\mid B)=\\frac{${i}}{${b||1}}=${b?frac(i,b):'no definida'}\\)</div>` : `<div class="feedback bad"><strong>Datos incompatibles.</strong><p>La unión supera el total. Ajusta S, A, B o la intersección.</p></div>`;
+    typeset();
+  }
+  function typeset(){
+    if(window.MathJax && window.MathJax.typesetPromise){ window.MathJax.typesetPromise().catch(()=>{}); }
+  }
+
+  function initEvents(){
+    document.getElementById('saveNameBtn').addEventListener('click',()=>{ state.studentName = document.getElementById('studentName').value.trim() || 'Estudiante'; saveState(); showToast('Nombre guardado.'); render(); });
+    document.getElementById('fontPlus').addEventListener('click',()=>{ state.font=Math.min(1.35, +(state.font+.05).toFixed(2)); saveState(); render(); });
+    document.getElementById('fontMinus').addEventListener('click',()=>{ state.font=Math.max(.9, +(state.font-.05).toFixed(2)); saveState(); render(); });
+    document.getElementById('contrastBtn').addEventListener('click',()=>{ state.contrast=!state.contrast; saveState(); render(); });
+    document.getElementById('readBtn').addEventListener('click',speakCurrent);
+    document.getElementById('resetBtn').addEventListener('click',resetProgress);
+  }
+  function init(){
+    if(!state.currentQuestion) state.currentQuestion = makeQuestion();
+    initEvents();
+    if(state.mode==='exam' && state.exam.active) startExamTimer();
+    render();
+  }
+  window.addEventListener('load', init);
+})();
+</script>
+</body>
+</html>
